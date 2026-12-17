@@ -61,6 +61,25 @@ if(NOT archive MATCHES "^[a-zA-Z]+://")
     cmake_path(CONVERT "${archive}" TO_CMAKE_PATH_LIST archive NORMALIZE)
 endif()
 
+# Some Windows CMake distributions have no default PEM trust store.
+if(NOT DEFINED CMAKE_TLS_CAINFO)
+    if(DEFINED ENV{CMAKE_TLS_CAINFO})
+        set(CMAKE_TLS_CAINFO "$ENV{CMAKE_TLS_CAINFO}")
+    else()
+        find_package(Git QUIET)
+        if(Git_FOUND)
+            get_filename_component(git_program_dir "${GIT_EXECUTABLE}" DIRECTORY)
+            find_file(git_ca_bundle NAMES ca-bundle.crt
+                HINTS "${git_program_dir}/../usr/ssl/certs"
+                      "${git_program_dir}/../etc/ssl/certs"
+                NO_DEFAULT_PATH NO_CACHE)
+            if(git_ca_bundle)
+                set(CMAKE_TLS_CAINFO "${git_ca_bundle}")
+            endif()
+        endif()
+    endif()
+endif()
+
 ExternalProject_Add(libmysql_build
     URL "${archive}" TLS_VERIFY TRUE URL_HASH "SHA256=${hash_${version}}"
     DOWNLOAD_DIR "${EXTERNAL_BUILD_ROOT}/.downloads/libmysql"
