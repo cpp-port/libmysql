@@ -7,3 +7,5 @@ file(INSTALL "${SDK_DIR}/bin/libmysql.dll" DESTINATION "${STORAGE_PROFILE_DIR}/b
 if(PORT_CONFIGURATION STREQUAL "Debug")
     file(INSTALL "${SDK_DIR}/bin/libmysql.pdb" DESTINATION "${STORAGE_PROFILE_DIR}/binary")
 endif()
+# The workspace's existing port/include links resolve through the formula checkout.
+file(INSTALL "${SDK_DIR}/include/mysql" DESTINATION "${CMAKE_CURRENT_LIST_DIR}/include")
